@@ -70,7 +70,7 @@ def figures():
 WORK = [
     dict(slug="extract", n="01", title="ExTract", tag=[("CODE", CODE), ("BACKEND · WEB · MOBILE", SOFT)],
          desc="Expense and reimbursement platform with AI receipt OCR and role-based approvals.",
-         stack=".NET · Python · Next.js · Flutter", status=("IN DEVELOPMENT", AMBER), motif="receipt"),
+         stack=".NET · Python · Next.js · Flutter", status=("LIVE", CODE), motif="receipt"),
     dict(slug="akurat", n="02", title="AKURAT", tag=[("CODE", CODE), ("WEB · EDUCATION", SOFT)],
          desc="Adaptive chemistry assessment built on Multistage Adaptive Testing.",
          stack="Next.js · TypeScript · Firebase · Vitest", status=("LIVE", CODE), motif="tree"),
@@ -179,8 +179,8 @@ def work_head():
 
 # ------------------------------------------------------------------ workbench
 STAGES = [
-    ("SHIPPED", CODE, [("AKURAT", CODE), ("Scripta site", DESIGN)]),
-    ("BUILDING", AMBER, [("ExTract", CODE), ("Jajanin", CODE), ("Inventa", CODE), ("Nawala", CODE), ("Tangkal", CODE),
+    ("SHIPPED", CODE, [("ExTract", CODE), ("AKURAT", CODE), ("Scripta site", DESIGN)]),
+    ("BUILDING", AMBER, [("Jajanin", CODE), ("Inventa", CODE), ("Nawala", CODE), ("Tangkal", CODE),
                          ("Studia", CODE), ("Skemify", CODE)]),
     ("DESIGNED", SOFT, [("Shadowstring", GAME), ("ROULETTE // 5", GAME), ("SantriLink", CODE), ("Mercu", CODE),
                         ("Tessera", CODE)]),
@@ -208,7 +208,7 @@ def workbench():
     body += (f'<text class="mono" x="32" y="{h-26}" font-size="10.5" letter-spacing=".6" fill="{MUTED}">'
              'SCRIPTA LABS projects are self-initiated sample products with fictional data, built to studio standard.</text>')
     save("workbench.svg", svg(W, h, "On the workbench",
-                              "Project pipeline in December 2026. Shipped: AKURAT, Scripta site. Building: ExTract, Jajanin, Inventa, Nawala, "
+                              "Project pipeline in December 2026. Shipped: ExTract, AKURAT, Scripta site. Building: Jajanin, Inventa, Nawala, "
                               "Tangkal, Studia, Skemify. Designed: Shadowstring, ROULETTE // 5, SantriLink, Mercu, Tessera. Starting: Blitar "
                               "district digitalisation.", body, PANEL_CSS, DEFS))
 
