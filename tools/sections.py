@@ -274,7 +274,7 @@ CHANNELS = [
 
 def dial():
     h, T = 360, 16.0
-    body = panel(W, h, 16, 21, [(20, 80, 880, 320)]) + header("05", "Tune the dial", "OPEN A CHANNEL BELOW")
+    body = panel(W, h, 16, 21, [(20, 80, 880, 320)]) + header("05", "Tune the dial", "FOUR CHANNELS")
     y0 = 168
     sx = [32 + 105 + i * 209 for i in range(4)]
     ticks = "".join(
