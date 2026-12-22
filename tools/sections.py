@@ -12,7 +12,7 @@ W = 900
 PRACTICE = [
     ("game", GAME, 8, "years making games", ["Unreal · Unity · Godot", "Roblox · Pixel Game Maker"]),
     ("design", DESIGN, 5, "years in illustration", ["Clip Studio Paint", "Illustrator · Blender"]),
-    ("code", CODE, 4, "years writing code", ["TypeScript · C# · Dart", "Rust · Python · C++"]),
+    ("code", CODE, 7, "years writing code", ["TypeScript · C# · Dart", "Rust · Python · C++"]),
     ("sound", SOUND, 2, "years shaping sound", ["Audition · Cakewalk", "GoldWave"]),
 ]
 
@@ -267,7 +267,7 @@ def tools():
 CHANNELS = [
     (["Game", "Development"], GAME, "Worlds, systems, levels", "08 YRS"),
     (["Illustration", "& Design"], DESIGN, "Characters and identity", "05 YRS"),
-    (["Code &", "Engineering"], CODE, "Web, mobile, backend", "04 YRS"),
+    (["Code &", "Engineering"], CODE, "Web, mobile, backend", "07 YRS"),
     (["Music &", "Sound"], SOUND, "Editing, mixing, scoring", "02 YRS"),
 ]
 
