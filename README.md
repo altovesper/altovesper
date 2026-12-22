@@ -2,7 +2,7 @@
 
 I make games, draw, write software and shape sound. Most of my projects end up needing all four, so I learned all four. This page is the short version of the work.
 
-<img src="assets/figures.svg" width="100%" alt="Time on the clock: 8 years making games, 5 years in illustration, 4 years writing code, 2 years shaping sound.">
+<img src="assets/figures.svg" width="100%" alt="Time on the clock: 8 years making games, 5 years in illustration, 7 years writing code, 2 years shaping sound.">
 
 <img src="assets/work-head.svg" width="100%" alt="02 Selected work">
 

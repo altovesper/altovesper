@@ -304,7 +304,7 @@ def fireflies():
 
 
 def title_block():
-    disc = [("GAME", "08", GAME), ("DESIGN", "05", DESIGN), ("CODE", "04", CODE), ("SOUND", "02", SOUND)]
+    disc = [("GAME", "08", GAME), ("DESIGN", "05", DESIGN), ("CODE", "07", CODE), ("SOUND", "02", SOUND)]
     row, x = "", 86
     for i, (n, yrs, c) in enumerate(disc):
         row += (f'<g class="in" style="animation-delay:{1.25+i*.12:.2f}s"><rect x="{x}" y="356" width="7" height="7" fill="{c}"/>'
