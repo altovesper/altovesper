@@ -3,3 +3,14 @@
 I make games, draw, write software and shape sound. Most of my projects end up needing all four, so I learned all four. This page is the short version of the work.
 
 <img src="assets/figures.svg" width="100%" alt="Time on the clock: 8 years making games, 5 years in illustration, 4 years writing code, 2 years shaping sound.">
+
+<img src="assets/work-head.svg" width="100%" alt="02 Selected work">
+
+<p>
+<a href="https://github.com/altovesper/ExTract"><img src="assets/work-extract.svg" width="49%" alt="ExTract: expense and reimbursement platform with AI receipt OCR and role-based approvals. .NET, Python, Next.js, Flutter. In development."></a>
+<a href="https://akurat-76834.web.app"><img src="assets/work-akurat.svg" width="49%" alt="AKURAT: adaptive chemistry assessment built on Multistage Adaptive Testing. Next.js, TypeScript, Firebase, Vitest. Live."></a>
+<a href="https://github.com/altovesper/Shadowstring"><img src="assets/work-shadowstring.svg" width="49%" alt="Shadowstring: a shadow-puppet metroidvania that runs in the browser. C++, raylib, WebAssembly. In design."></a>
+<a href="https://github.com/altovesper/Nawala"><img src="assets/work-nawala.svg" width="49%" alt="Nawala: transliteration engine between Latin and the Javanese, Sundanese and Balinese scripts. Rust, WebAssembly. In development."></a>
+<a href="https://github.com/altovesper/Jajanin"><img src="assets/work-jajanin.svg" width="49%" alt="Jajanin: school canteen ordering by break slot, on the web and on the phone. Next.js, Expo, Postgres. In development."></a>
+<a href="https://scripta.web.id"><img src="assets/work-scripta.svg" width="49%" alt="Scripta: studio site with an anime, poster-like look and fluid motion. TypeScript, Vite, GSAP. Live."></a>
+</p>
