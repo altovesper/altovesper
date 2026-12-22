@@ -62,3 +62,9 @@ I make games, draw, write software and shape sound. Most of my projects end up n
   <li><b>Tools</b> · Adobe Audition, Cakewalk by BandLab, GoldWave.</li>
 </ul>
 </details>
+
+<br>
+
+<a href="https://altovesper.github.io/altovesper/play/"><img src="assets/footer.svg" width="100%" alt="Starline, a small game: a paper glider flies over night mountains and connects the stars of real constellations. Click to play. Keep looking up. Alto Vesper, signing off."></a>
+
+<sub>SCRIPTA Labs projects are self-initiated sample products with fictional data. Fonts: Fraunces, IBM Plex Mono and LINE Seed JP, all under the SIL Open Font License.</sub>
