@@ -14,3 +14,5 @@ I make games, draw, write software and shape sound. Most of my projects end up n
 <a href="https://github.com/altovesper/Jajanin"><img src="assets/work-jajanin.svg" width="49%" alt="Jajanin: school canteen ordering by break slot, on the web and on the phone. Next.js, Expo, Postgres. In development."></a>
 <a href="https://scripta.web.id"><img src="assets/work-scripta.svg" width="49%" alt="Scripta: studio site with an anime, poster-like look and fluid motion. TypeScript, Vite, GSAP. Live."></a>
 </p>
+
+<img src="assets/workbench.svg" width="100%" alt="On the workbench. Shipped: AKURAT, Scripta site. Building: ExTract, Jajanin, Inventa, Nawala, Tangkal, Studia, Skemify. Designed: Shadowstring, ROULETTE // 5, SantriLink, Mercu, Tessera. Starting: Blitar district digitalisation.">
