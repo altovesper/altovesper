@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Starline · Alto Vesper</title>
+<meta name="description" content="A small game by Alto Vesper. Glide over the mountains at night, connect real constellations and keep clear of the meteors.">
+<meta name="theme-color" content="#04051a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2304051a'/%3E%3Cpath d='M16 4l2.6 9.4L28 16l-9.4 2.6L16 28l-2.6-9.4L4 16l9.4-2.6z' fill='%23e9b864'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/fraunces-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/ibm-plex-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Fraunces";src:url(fonts/fraunces-latin-full-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Fraunces";src:url(fonts/fraunces-latin-full-italic.woff2) format("woff2");font-weight:100 900;font-style:italic;font-display:swap}
+@font-face{font-family:"Plex Mono";src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Plex Mono";src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+
+:root{--ink:#04051a;--cream:#ece4d2;--soft:#b4afc4;--muted:#7d7993;--amber:#e9b864;--line:rgba(236,228,210,.14)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--ink);color:var(--cream);overflow:hidden}
+body{font-family:"Plex Mono",ui-monospace,monospace;-webkit-font-smoothing:antialiased;display:grid;place-items:center;
+  min-height:100dvh;background:radial-gradient(ellipse 80% 70% at 50% 40%,#0f1030 0%,#04051a 70%)}
+main{width:min(960px,calc(100vw - 32px),calc((100dvh - 150px) * 16 / 9));display:flex;flex-direction:column;gap:14px;
+  opacity:0;animation:in .9s .1s ease forwards}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.top,.bottom{display:flex;justify-content:space-between;align-items:baseline;gap:12px 20px;flex-wrap:wrap;
+  font-size:11px;letter-spacing:.22em;text-transform:uppercase}
+.top .name{color:var(--amber);font-weight:500}
+.top .by{color:var(--muted);margin-left:14px}
+.hud{display:flex;gap:22px;color:var(--muted);align-items:baseline}
+.hud b{color:var(--cream);font-weight:500;margin-left:8px;font-variant-numeric:tabular-nums}
+.hud b.bump{animation:bump .4s ease}
+@keyframes bump{30%{color:var(--amber)}}
+.sound{all:unset;cursor:pointer;color:var(--muted);letter-spacing:.22em}
+.sound b{margin-left:8px}
+.sound:hover,.sound:focus-visible{color:var(--amber)}
+.sound:focus-visible{outline:1px solid var(--amber);outline-offset:4px}
+
+.stage{position:relative;aspect-ratio:16/9;border:1px solid rgba(233,184,100,.34);border-radius:4px;overflow:hidden;
+  touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;background:#05061a;
+  box-shadow:0 40px 90px -40px rgba(0,0,0,.9)}
+#game{display:block;width:100%;height:100%}
+
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:24px;transition:opacity .4s ease;
+  background:radial-gradient(ellipse 58% 60% at 50% 46%,rgba(4,5,20,.82),rgba(4,5,20,.25) 70%,rgba(4,5,20,0))}
+.overlay.hide{opacity:0;pointer-events:none}
+.overlay .kicker{font-size:11px;letter-spacing:.32em;color:var(--amber);text-transform:uppercase;margin-bottom:16px}
+.overlay h1{font-family:"Fraunces",Georgia,serif;font-weight:330;font-variation-settings:"opsz" 144,"SOFT" 40;
+  font-size:clamp(40px,7.5vw,86px);line-height:1;margin:0;letter-spacing:-.01em}
+.overlay p{font-family:"Fraunces",Georgia,serif;font-style:italic;font-weight:320;color:var(--soft);
+  font-size:clamp(15px,2vw,20px);margin:14px 0 0;max-width:30em;line-height:1.4}
+.overlay .rule{width:120px;height:1px;background:linear-gradient(90deg,transparent,var(--amber),transparent);margin:24px 0 18px}
+.overlay .keys{display:flex;gap:26px;font-size:11px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;margin-bottom:18px}
+.overlay .keys span b{color:var(--cream);font-weight:500;margin-right:8px}
+.overlay .cta{font-size:12px;letter-spacing:.34em;color:var(--cream);text-transform:uppercase;animation:blink 1.4s steps(1) infinite}
+.overlay .meta{font-size:11px;letter-spacing:.2em;color:var(--muted);margin-top:16px;text-transform:uppercase;line-height:1.9}
+.overlay .meta em{font-style:normal;color:var(--amber)}
+@keyframes blink{60%{opacity:.25}}
+
+.bottom{color:var(--muted)}
+.bottom span,.bottom a{white-space:nowrap}
+.bottom a{color:var(--soft);text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:2px}
+.bottom a:hover{color:var(--amber);border-color:var(--amber)}
+
+@media (max-width:640px){
+  .top .by{display:none}
+  .overlay .keys{display:none}
+  .overlay .rule{margin:16px 0 12px}
+}
+@media (prefers-reduced-motion:reduce){
+  main{animation:none;opacity:1}
+  .overlay .cta{animation:none}
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div><span class="name">Starline</span><span class="by">a small game by Alto Vesper</span></div>
+    <div class="hud">
+      <span>Score<b id="score">0000</b></span>
+      <span>Best<b id="best">0000</b></span>
+      <button class="sound" id="sound" type="button" aria-pressed="true">Sound<b>On</b></button>
+    </div>
+  </header>
+
+  <div class="stage" id="stage">
+    <canvas id="game" aria-label="Starline game" role="img"></canvas>
+    <div class="overlay" id="overlay" aria-live="polite">
+      <div class="kicker" id="ovKicker">The Vesper Frequency presents</div>
+      <h1 id="ovTitle">Starline</h1>
+      <p id="ovSub">Glide over the mountains at night. Connect the constellations, and keep clear of falling meteors.</p>
+      <div class="rule"></div>
+      <div class="keys" id="ovKeys"><span><b>Hold</b>to rise</span><span><b>Release</b>to fall</span><span><b>P</b>pause</span><span><b>M</b>sound</span></div>
+      <div class="cta" id="ovCta">Press space to fly</div>
+      <div class="meta" id="ovMeta"></div>
+    </div>
+  </div>
+
+  <footer class="bottom">
+    <span id="hint">Space, up arrow or mouse to fly</span>
+    <a href="https://github.com/altovesper">github.com/altovesper</a>
+  </footer>
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  // ------------------------------------------------------------------ constants
+  const W = 960, H = 540, PX = 230, STEP = 1 / 120;
+  const G = 1350, THRUST = 3000, VUP = -430, VDOWN = 520;
+  const CREAM = "236,228,210", AMBER = "233,184,100", ROSE = "228,140,110";
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const touch = matchMedia("(pointer: coarse)").matches;
+
+  const $ = id => document.getElementById(id);
+  const canvas = $("game"), ctx = canvas.getContext("2d");
+  const stage = $("stage"), overlay = $("overlay");
+  const elScore = $("score"), elBest = $("best"), elSound = $("sound");
+
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const hash = i => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+  const pad = n => String(Math.max(0, Math.floor(n))).padStart(4, "0");
+  const MONO = (px, w = 500) => `${w} ${px}px "Plex Mono", ui-monospace, monospace`;
+
+  if (touch) {
+    $("hint").textContent = "Hold anywhere to rise";
+    $("ovCta").textContent = "Tap to fly";
+  }
+
+  // ------------------------------------------------------------------ terrain
+  let rough = 0;
+  const farY = x => 318 - 52 * (0.6 * Math.sin(x / 310 + 0.7) + 0.4 * Math.sin(x / 123 + 2.2)) - 14 * Math.abs(Math.sin(x / 71));
+  const midY = x => 394 - 40 * (0.55 * Math.sin(x / 220 + 3.1) + 0.45 * Math.sin(x / 91 + 0.4)) - 8 * Math.abs(Math.sin(x / 37));
+  const frontY = x => 466 - (30 + 46 * rough) * (0.6 * Math.sin(x / 260 + 1) + 0.4 * Math.sin(x / 97 + 2))
+    - 16 * Math.abs(Math.sin(x / 57 + 0.5));
+
+  // ------------------------------------------------------------------ real constellations (RA, Dec in degrees)
+  const SKY = [
+    { name: "Cancer", s: [[131.17, 28.76], [130.82, 21.47], [131.17, 18.15], [134.62, 11.86], [124.13, 9.19]],
+      e: [[4, 2], [2, 3], [2, 1], [1, 0]] },
+    { name: "Lyra", s: [[279.23, 38.78], [281.08, 39.67], [281.19, 37.61], [282.52, 33.36], [284.74, 32.69], [283.63, 36.90]],
+      e: [[0, 1], [0, 2], [2, 3], [3, 4], [4, 5], [5, 2]] },
+    { name: "Cassiopeia", s: [[2.29, 59.15], [10.13, 56.54], [14.18, 60.72], [21.45, 60.24], [28.60, 63.67]],
+      e: [[0, 1], [1, 2], [2, 3], [3, 4]] },
+    { name: "Orion", s: [[88.79, 7.41], [81.28, 6.35], [85.19, -1.94], [84.05, -1.20], [83.00, -0.30], [86.94, -9.67], [78.63, -8.20], [83.78, 9.93]],
+      e: [[7, 0], [7, 1], [0, 2], [1, 4], [2, 3], [3, 4], [2, 5], [4, 6]] },
+    { name: "Cygnus", s: [[310.36, 45.28], [305.56, 40.26], [311.55, 33.97], [296.24, 45.13], [292.68, 27.96]],
+      e: [[0, 1], [1, 4], [1, 2], [1, 3]] },
+    { name: "Ursa Major", s: [[165.93, 61.75], [165.46, 56.38], [178.46, 53.69], [183.86, 57.03], [193.51, 55.96], [200.98, 54.93], [206.89, 49.31]],
+      e: [[0, 1], [1, 2], [2, 3], [3, 0], [3, 4], [4, 5], [5, 6]] },
+    { name: "Leo", s: [[152.09, 11.97], [151.83, 16.76], [154.99, 19.84], [154.17, 23.42], [148.19, 26.01], [146.46, 23.77], [177.26, 14.57], [168.53, 20.52], [168.56, 15.43]],
+      e: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [2, 7], [7, 6], [6, 8], [8, 0]] },
+    { name: "Crux", s: [[186.65, -63.10], [191.93, -59.69], [187.79, -57.11], [183.79, -58.75]],
+      e: [[0, 2], [1, 3]] },
+    { name: "Aquila", s: [[297.70, 8.87], [296.56, 10.61], [298.83, 6.41], [286.35, 13.86], [302.83, -0.82], [291.37, 3.11]],
+      e: [[1, 0], [0, 2], [0, 5], [5, 3], [5, 4]] },
+  ];
+
+  const SHAPES = SKY.map(c => {
+    const rc = c.s.reduce((a, s) => a + s[0], 0) / c.s.length;
+    const dc = c.s.reduce((a, s) => a + s[1], 0) / c.s.length;
+    let p = c.s.map(([ra, de]) => [(rc - ra) * Math.cos(dc * Math.PI / 180), dc - de]);
+    let xs = p.map(q => q[0]), ys = p.map(q => q[1]);
+    let w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys);
+    if (h > w * 1.1) {                       // lay tall figures on their side so they can be flown through
+      p = p.map(([x, y]) => [y, -x]);
+      xs = p.map(q => q[0]); ys = p.map(q => q[1]); [w, h] = [h, w];
+    }
+    const mx = Math.min(...xs), my = Math.min(...ys);
+    return { name: c.name, e: c.e, ar: w / (h || 1), p: p.map(([x, y]) => [(x - mx) / w, (y - my) / (h || 1)]) };
+  });
+
+  // ------------------------------------------------------------------ static sky, painted once
+  const bg = document.createElement("canvas"), vig = document.createElement("canvas");
+  function paintStatic() {
+    for (const c of [bg, vig]) { c.width = W * 2; c.height = H * 2; }
+    const b = bg.getContext("2d"); b.scale(2, 2);
+    const g = b.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, "#03041a"); g.addColorStop(0.45, "#0d0e33"); g.addColorStop(0.72, "#241e4d");
+    g.addColorStop(0.88, "#4b2f5c"); g.addColorStop(1, "#7a4462");
+    b.fillStyle = g; b.fillRect(0, 0, W, H);
+    // milky way: soft dust with a dense band of tiny stars
+    b.save(); b.translate(W * 0.5, H * 0.38); b.rotate(-0.36);
+    b.fillStyle = "#cbbfe8";
+    b.filter = "blur(26px)";
+    for (let i = 0; i < 9; i++) {
+      b.globalAlpha = 0.07;
+      b.beginPath(); b.ellipse(-480 + i * 120 + rnd(-30, 30), rnd(-8, 8), rnd(110, 170), rnd(22, 40), 0, 0, Math.PI * 2); b.fill();
+    }
+    b.filter = "none";
+    b.globalAlpha = 1;
+    for (let i = 0; i < 1300; i++) {
+      const x = rnd(-560, 560), y = (Math.random() + Math.random() + Math.random() - 1.5) * 70;
+      b.fillStyle = `rgba(255,244,230,${rnd(0.05, 0.4).toFixed(2)})`;
+      b.fillRect(x, y, rnd(0.4, 1.1), rnd(0.4, 1.1));
+    }
+    b.restore();
+    for (let i = 0; i < 260; i++) {
+      b.fillStyle = `rgba(255,244,230,${rnd(0.08, 0.5).toFixed(2)})`;
+      b.beginPath(); b.arc(rnd(0, W), rnd(0, H * 0.75), rnd(0.3, 0.9), 0, Math.PI * 2); b.fill();
+    }
+    const v = vig.getContext("2d"); v.scale(2, 2);
+    const vg = v.createRadialGradient(W / 2, H * 0.45, H * 0.35, W / 2, H * 0.45, W * 0.72);
+    vg.addColorStop(0, "rgba(2,3,12,0)"); vg.addColorStop(1, "rgba(2,3,12,.55)");
+    v.fillStyle = vg; v.fillRect(0, 0, W, H);
+  }
+
+  const twinkles = Array.from({ length: 90 }, () => ({
+    x: rnd(0, W), y: rnd(0, H * 0.7), r: rnd(0.7, 1.7), p: rnd(0, 6.3), s: rnd(0.6, 2.2), big: Math.random() < 0.12,
+  }));
+
+  // ------------------------------------------------------------------ sound: a small synth with an echo
+  let ac = null, master = null, wet = null;
+  let muted = localStorage.getItem("starline.muted") === "1";
+  function audioInit() {
+    if (ac) { if (ac.state === "suspended") ac.resume(); return; }
+    try {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      master = ac.createGain(); master.gain.value = muted ? 0 : 0.5; master.connect(ac.destination);
+      const delay = ac.createDelay(1), fb = ac.createGain(), lp = ac.createBiquadFilter();
+      delay.delayTime.value = 0.28; fb.gain.value = 0.38; lp.type = "lowpass"; lp.frequency.value = 2200;
+      wet = ac.createGain(); wet.gain.value = 0.5;
+      wet.connect(delay); delay.connect(lp); lp.connect(fb); fb.connect(delay); lp.connect(master);
+    } catch (e) { ac = null; }
+  }
+  function tone(f, t0, dur, vol, type = "sine", glide) {
+    if (!ac) return;
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t0);
+    if (glide) o.frequency.exponentialRampToValueAtTime(glide, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(master); g.connect(wet); o.start(t0); o.stop(t0 + dur + 0.05);
+  }
+  function noise(t0, dur, vol, f0, f1) {
+    if (!ac) return;
+    const n = Math.floor(ac.sampleRate * dur), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    const src = ac.createBufferSource(), flt = ac.createBiquadFilter(), g = ac.createGain();
+    src.buffer = buf; flt.type = "lowpass";
+    flt.frequency.setValueAtTime(f0, t0); flt.frequency.exponentialRampToValueAtTime(f1, t0 + dur);
+    g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(flt); flt.connect(g); g.connect(master); src.start(t0);
+  }
+  const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
+  const sfx = {
+    star(i) { if (!ac) return; const t = ac.currentTime, f = 523.25 * 2 ** (PENTA[Math.min(i, PENTA.length - 1)] / 12);
+      tone(f, t, 1.1, 0.16); tone(f * 2, t, 0.45, 0.04, "triangle"); },
+    chart() { if (!ac) return; const t = ac.currentTime + 0.12;
+      [0, 4, 7, 12, 16, 19].forEach((s, k) => tone(392 * 2 ** (s / 12), t + k * 0.075, 1.6, 0.11)); },
+    impact() { if (!ac) return; noise(ac.currentTime, 0.35, 0.12, 900, 120); },
+    crash() { if (!ac) return; const t = ac.currentTime; noise(t, 0.9, 0.4, 2200, 90); tone(150, t, 0.8, 0.2, "sine", 45); },
+    warn() { if (!ac) return; tone(1320, ac.currentTime, 0.12, 0.025, "triangle"); },
+  };
+  function setMuted(m) {
+    muted = m; localStorage.setItem("starline.muted", m ? "1" : "0");
+    elSound.querySelector("b").textContent = m ? "Off" : "On"; elSound.setAttribute("aria-pressed", String(!m));
+    if (master) master.gain.setTargetAtTime(m ? 0 : 0.5, ac.currentTime, 0.05);
+  }
+  setMuted(muted);
+  elSound.addEventListener("click", e => { e.stopPropagation(); audioInit(); setMuted(!muted); elSound.blur(); });
+
+  // ------------------------------------------------------------------ state
+  let state = "ready", hold = false, cam = 0, camStart = 0, speed = 120, playT = 0;
+  let py = 250, vy = 0, ang = 0, trail = [], trailT = 0;
+  let consts = [], meteors = [], parts = [], texts = [], nextConstX = 0, meteorT = 0;
+  let starPts = 0, charted = [], score = 0, timeScale = 1, crashAt = 0, overAt = 0, shake = 0;
+  let bag = [], best = +(localStorage.getItem("starline.best2") || 0);
+  elBest.textContent = pad(best);
+
+  function refillBag() {
+    const rest = SHAPES.map((_, i) => i).slice(1);
+    for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
+    bag.push(...rest);
+  }
+
+  function setScore(v) {
+    if (Math.floor(v) === Math.floor(score)) { score = v; return; }
+    const jump = Math.floor(v) - Math.floor(score) >= 10;
+    score = v; elScore.textContent = pad(score);
+    if (jump) { elScore.classList.remove("bump"); void elScore.offsetWidth; elScore.classList.add("bump"); }
+  }
+
+  function reset() {
+    camStart = cam; speed = 250; playT = 0; rough = 0;
+    py = 250; vy = 0; consts = []; meteors = []; texts = [];
+    starPts = 0; charted = []; score = -1; setScore(0);
+    bag = [0]; refillBag(); nextConstX = cam + W + 60; meteorT = 2.2;
+  }
+
+  function show(kicker, title, sub, cta, meta, keys) {
+    $("ovKicker").textContent = kicker; $("ovTitle").textContent = title; $("ovSub").textContent = sub;
+    $("ovCta").textContent = cta; $("ovMeta").innerHTML = meta || ""; $("ovKeys").style.display = keys ? "" : "none";
+    overlay.classList.remove("hide");
+  }
+
+  function start() {
+    audioInit();
+    if (state === "ready" || state === "over") reset();
+    state = "play"; overlay.classList.add("hide");
+  }
+
+  function pause() {
+    if (state !== "play") return;
+    state = "paused"; hold = false;
+    show("Holding position", "Paused", "The sky will wait.", touch ? "Tap to continue" : "Press space to continue", "", false);
+  }
+
+  function crash() {
+    state = "crash"; crashAt = performance.now(); timeScale = reduced ? 1 : 0.28; shake = reduced ? 0 : 14; hold = false;
+    const wx = cam + PX;
+    for (let i = 0; i < (reduced ? 16 : 46); i++) {
+      const a = rnd(0, Math.PI * 2), v = rnd(60, 380);
+      parts.push({ x: wx, y: py, vx: Math.cos(a) * v + speed * 0.4, vy: Math.sin(a) * v - 80, life: 0, max: rnd(0.6, 1.4),
+        c: Math.random() < 0.5 ? AMBER : CREAM, s: rnd(1.2, 3), g: 260 });
+    }
+    sfx.crash();
+  }
+
+  function gameOver() {
+    state = "over"; overAt = performance.now(); timeScale = 1;
+    const isBest = Math.floor(score) > best;
+    if (isBest) { best = Math.floor(score); localStorage.setItem("starline.best2", best); elBest.textContent = pad(best); }
+    const km = ((cam - camStart) / 1000).toFixed(1);
+    const sub = charted.length
+      ? `You charted ${charted.length === 1 ? "one constellation" : charted.length + " constellations"}: ${charted.join(", ")}.`
+      : "No constellation charted this time. Catch every star in one to chart it.";
+    show("End of transmission", "Signal lost.", sub, touch ? "Tap to fly again" : "Press space to fly again",
+      `${isBest ? "<em>New best</em> · " : ""}Score ${pad(score)} · Best ${pad(best)} · ${km} km flown`, false);
+  }
+
+  // ------------------------------------------------------------------ spawning
+  function spawnConst() {
+    if (!bag.length) refillBag();
+    const sh = SHAPES[bag.shift()];
+    const w = Math.min(440, Math.max(260, 170 * sh.ar));
+    let h = Math.min(190, w / sh.ar);
+    const x0 = nextConstX;
+    let m = 999;
+    for (let x = x0 - 30; x <= x0 + w + 30; x += 8) m = Math.min(m, frontY(x));
+    const top = 52, bottom = m - 56, avail = bottom - top;
+    if (avail < 90) { nextConstX += 180; return; }
+    h = Math.min(h, avail);
+    const y0 = top + rnd(0, avail - h);
+    consts.push({
+      name: sh.name, e: sh.e, x0, w, done: false, got: 0, flash: 0, top: y0,
+      pts: sh.p.map(([qx, qy]) => ({ x: x0 + qx * w, y: y0 + qy * h, got: false, ph: rnd(0, 6) })),
+    });
+    nextConstX = x0 + w + rnd(300, 520);
+  }
+
+  function spawnMeteor() {
+    const a = rnd(0.82, 1.18), sp = rnd(330, 470) + Math.min(180, playT * 2.2);
+    const dx = -Math.cos(a), dy = Math.sin(a);
+    const ty = rnd(70, 390), L = (ty + 40) / dy, warn = 1.05;
+    const tx = cam + PX + speed * (warn + L / sp) + rnd(-150, 240);
+    const big = Math.random() < 0.22;
+    meteors.push({ sx: tx - dx * L, sy: ty - dy * L, x: tx - dx * L, y: ty - dy * L, dx, dy, sp, warn, age: 0,
+      r: big ? 6.5 : rnd(3.6, 4.8), len: big ? 190 : rnd(110, 150), big });
+    sfx.warn();
+  }
+
+  function burst(x, y, rgb, n, power) {
+    for (let i = 0; i < (reduced ? Math.ceil(n / 3) : n); i++) {
+      const a = rnd(0, Math.PI * 2), v = rnd(30, power);
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0, max: rnd(0.4, 0.9), c: rgb, s: rnd(1, 2.4), g: 40 });
+    }
+  }
+
+  // ------------------------------------------------------------------ update
+  function update(dt) {
+    const tNow = performance.now() / 1000;
+    if (state === "paused") return;
+    if (state === "ready" || state === "over") {
+      cam += 70 * dt;
+      py += ((250 + Math.sin(tNow * 1.6) * 14) - py) * Math.min(1, dt * 3); vy = 0;
+    } else if (state === "play") {
+      playT += dt;
+      const dist = cam - camStart;
+      speed = 250 + Math.min(240, dist / 110);
+      rough = Math.min(1, dist / 24000);
+      cam += speed * dt;
+      vy += (G - (hold ? THRUST : 0)) * dt;
+      vy = Math.max(VUP, Math.min(VDOWN, vy));
+      py += vy * dt;
+      if (py < 16) { py = 16; vy = Math.max(vy, 0); }
+
+      const wx = cam + PX;
+      if (py + 5 > frontY(wx) || py + 5 > frontY(wx + 12)) { crash(); return; }
+
+      while (nextConstX < cam + W + 200) spawnConst();
+      for (const c of consts) {
+        if (c.done) continue;
+        for (const p of c.pts) {
+          if (p.got || Math.abs(p.x - wx) > 40) continue;
+          if (Math.hypot(p.x - wx, p.y - py) < 30) {
+            p.got = true; c.got++; starPts += 10; sfx.star(c.got - 1);
+            burst(p.x, p.y, AMBER, 12, 150);
+            texts.push({ x: p.x, y: p.y - 18, s: "+10", t: 0, c: AMBER, size: 12 });
+            if (c.got === c.pts.length) {
+              c.done = true; c.flash = 1;
+              const bonus = 25 * c.pts.length; starPts += bonus; charted.push(c.name); sfx.chart();
+              texts.push({ x: c.x0 + c.w / 2, y: c.top - 6, s: `${c.name.toUpperCase()}  +${bonus}`, t: 0, c: AMBER, size: 15, long: true });
+              for (const q of c.pts) burst(q.x, q.y, AMBER, 6, 90);
+            }
+          }
+        }
+      }
+      consts = consts.filter(c => c.x0 + c.w > cam - 140);
+
+      if (dist > 1100) {
+        meteorT -= dt;
+        if (meteorT <= 0) {
+          spawnMeteor();
+          if (playT > 40 && Math.random() < 0.25) spawnMeteor();
+          meteorT = Math.max(0.7, 2.9 - dist / 7500) * rnd(0.7, 1.3);
+        }
+      }
+      setScore((cam - camStart) / 50 + starPts);
+    } else if (state === "crash") {
+      cam += speed * 0.35 * dt;
+    }
+
+    if (state === "play" || state === "crash" || state === "over") {
+      for (const m of meteors) {
+        m.age += dt;
+        if (m.warn > 0) { m.warn -= dt; continue; }
+        m.x += m.dx * m.sp * dt; m.y += m.dy * m.sp * dt;
+        if (state === "play" && Math.hypot(m.x - (cam + PX), m.y - py) < 11 + m.r) crash();
+        if (m.y >= frontY(m.x)) {
+          m.dead = true;
+          if (m.x - cam > -20 && m.x - cam < W + 20) {
+            burst(m.x, m.y, ROSE, m.big ? 22 : 12, m.big ? 260 : 170);
+            if (!reduced) shake = Math.max(shake, m.big ? 5 : 2.5);
+            sfx.impact();
+          }
+        }
+      }
+      meteors = meteors.filter(m => !m.dead && m.x - cam > -300);
+    }
+
+    if (state !== "crash") {
+      const target = Math.atan2(state === "play" ? vy : Math.cos(tNow * 1.6) * 22, Math.max(speed, 160)) * 0.9;
+      ang += (target - ang) * Math.min(1, dt * 14);
+      trailT += dt;
+      if (trailT > 1 / 60) { trailT = 0; trail.push({ x: cam + PX - 12 * Math.cos(ang), y: py - 12 * Math.sin(ang) }); }
+    }
+    trail = trail.filter(p => p.x > cam - 20).slice(-90);
+    for (const p of parts) { p.life += dt; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; }
+    parts = parts.filter(p => p.life < p.max);
+    for (const t of texts) t.t += dt;
+    texts = texts.filter(t => t.t < (t.long ? 2.2 : 0.9));
+    for (const c of consts) c.flash = Math.max(0, c.flash - dt * 0.7);
+  }
+
+  // ------------------------------------------------------------------ draw
+  function ridge(fn, par, fill, rim) {
+    const off = cam * par;
+    ctx.beginPath(); ctx.moveTo(0, H);
+    for (let x = 0; x <= W + 6; x += 6) ctx.lineTo(x, fn(off + x));
+    ctx.lineTo(W, H); ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
+    if (rim) {
+      ctx.beginPath();
+      for (let x = 0; x <= W + 6; x += 6) x ? ctx.lineTo(x, fn(off + x)) : ctx.moveTo(x, fn(off + x));
+      ctx.strokeStyle = rim; ctx.lineWidth = 1.4; ctx.stroke();
+    }
+  }
+
+  function pine(x, y, h, c) {
+    ctx.fillStyle = c; ctx.beginPath();
+    ctx.moveTo(x, y - h); ctx.lineTo(x + h * 0.32, y - h * 0.45); ctx.lineTo(x + h * 0.2, y - h * 0.45);
+    ctx.lineTo(x + h * 0.42, y); ctx.lineTo(x - h * 0.42, y); ctx.lineTo(x - h * 0.2, y - h * 0.45);
+    ctx.lineTo(x - h * 0.32, y - h * 0.45); ctx.closePath(); ctx.fill();
+  }
+
+  function star4(x, y, r, rot, fill) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.fillStyle = fill; ctx.beginPath();
+    for (let i = 0; i < 8; i++) { const rr = i % 2 ? r * 0.26 : r, a = i * Math.PI / 4; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+    ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+
+  function glow(x, y, r, rgb, a) {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function text(s, x, y, size, color, align = "left", spacing = 2) {
+    ctx.font = MONO(size); ctx.textAlign = align; ctx.fillStyle = color;
+    if ("letterSpacing" in ctx) ctx.letterSpacing = spacing + "px";
+    ctx.fillText(s, x, y);
+    if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
+  }
+
+  function draw(t) {
+    const sc = canvas.width / W;
+    const sx = shake ? rnd(-shake, shake) : 0, sy = shake ? rnd(-shake, shake) : 0;
+    shake *= 0.88; if (shake < 0.2) shake = 0;
+    ctx.setTransform(sc, 0, 0, sc, sx * sc, sy * sc);
+
+    ctx.drawImage(bg, -20, -20, W + 40, H + 40);
+
+    for (const s of twinkles) {
+      const x = ((s.x - cam * 0.04) % W + W) % W;
+      const a = reduced ? 0.7 : 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * s.s + s.p));
+      if (s.big) { glow(x, s.y, 7, "255,240,215", 0.3 * a); star4(x, s.y, 4.5 * a + 1, 0, `rgba(255,246,230,${a})`); }
+      else { ctx.fillStyle = `rgba(255,246,230,${a})`; ctx.beginPath(); ctx.arc(x, s.y, s.r, 0, Math.PI * 2); ctx.fill(); }
+    }
+
+    // far and mid ranges
+    ridge(farY, 0.15, "#2a2453", "rgba(228,140,110,.25)");
+    const haze = ctx.createLinearGradient(0, 250, 0, 420);
+    haze.addColorStop(0, "rgba(122,68,98,0)"); haze.addColorStop(1, "rgba(122,68,98,.28)");
+    ctx.fillStyle = haze; ctx.fillRect(0, 250, W, 170);
+    ridge(midY, 0.42, "#171535");
+    const mo = cam * 0.42;
+    for (let i = Math.floor(mo / 26) - 1; i <= Math.floor((mo + W) / 26) + 1; i++) {
+      if (hash(i) > 0.46) continue;
+      const wx = i * 26 + hash(i + 9) * 16, x = wx - mo;
+      pine(x, midY(wx) + 3, 12 + hash(i + 3) * 18, "#100f27");
+    }
+
+    // constellations: dashed guide lines until both stars are caught, then a solid line
+    for (const c of consts) {
+      const ox = -cam;
+      if (c.x0 + ox > W + 40 || c.x0 + c.w + ox < -40) continue;
+      for (const [a, b] of c.e) {
+        const p = c.pts[a], q = c.pts[b];
+        ctx.beginPath(); ctx.moveTo(p.x + ox, p.y); ctx.lineTo(q.x + ox, q.y);
+        if (p.got && q.got) {
+          ctx.setLineDash([]); ctx.lineWidth = 2 + c.flash * 2; ctx.strokeStyle = `rgba(${AMBER},.88)`;
+          if (c.flash > 0) { ctx.shadowColor = `rgba(${AMBER},.9)`; ctx.shadowBlur = 14 * c.flash; }
+        } else {
+          ctx.setLineDash([3, 6]); ctx.lineWidth = 1.2; ctx.strokeStyle = `rgba(${CREAM},.32)`;
+        }
+        ctx.stroke(); ctx.shadowBlur = 0;
+      }
+      ctx.setLineDash([]);
+      for (const p of c.pts) {
+        const x = p.x + ox;
+        if (p.got) {
+          glow(x, p.y, 20, AMBER, 0.5);
+          star4(x, p.y, 8, 0, `rgb(${AMBER})`);
+          ctx.fillStyle = "#fff6e0"; ctx.beginPath(); ctx.arc(x, p.y, 2.2, 0, Math.PI * 2); ctx.fill();
+        } else {
+          const pu = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(t * 3 + p.ph);
+          glow(x, p.y, 18, "255,244,224", 0.35);
+          ctx.strokeStyle = `rgba(${CREAM},${0.28 + 0.4 * pu})`; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.arc(x, p.y, 11 + pu * 3, 0, Math.PI * 2); ctx.stroke();
+          star4(x, p.y, 6.5, t * 0.6 + p.ph, "#fff6e6");
+        }
+      }
+      text(c.name.toUpperCase(), c.x0 + ox, c.top - 14, 11, c.done ? `rgba(${AMBER},.95)` : `rgba(${CREAM},.55)`, "left", 3);
+    }
+
+    // meteor warnings, then the meteors themselves
+    for (const m of meteors) {
+      const ox = -cam;
+      const wa = m.warn > 0 ? 0.35 + 0.35 * Math.abs(Math.sin(t * 14)) : Math.max(0, 0.5 - (m.age - 1.05) * 2);
+      if (wa > 0) {
+        ctx.setLineDash([8, 9]); ctx.lineWidth = 1.4; ctx.strokeStyle = `rgba(${ROSE},${wa.toFixed(3)})`;
+        ctx.beginPath(); ctx.moveTo(m.sx + ox, m.sy); ctx.lineTo(m.sx + ox + m.dx * 1400, m.sy + m.dy * 1400); ctx.stroke();
+        ctx.setLineDash([]);
+        if (m.warn > 0) {
+          let ex = m.sx + ox + m.dx * ((8 - m.sy) / m.dy), ey = 8;
+          if (ex > W - 8) { ey = m.sy + m.dy * ((W - 8 - (m.sx + ox)) / m.dx); ex = W - 8; }
+          ctx.fillStyle = `rgba(${ROSE},${(0.6 + 0.4 * Math.abs(Math.sin(t * 14))).toFixed(3)})`;
+          ctx.beginPath(); ctx.arc(ex, ey, 4, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      if (m.warn <= 0) {
+        const hx = m.x + ox, hy = m.y, tx = hx - m.dx * m.len, ty = hy - m.dy * m.len;
+        const tg = ctx.createLinearGradient(hx, hy, tx, ty);
+        tg.addColorStop(0, "rgba(255,236,210,.95)"); tg.addColorStop(0.3, `rgba(${ROSE},.6)`); tg.addColorStop(1, `rgba(${ROSE},0)`);
+        ctx.strokeStyle = tg; ctx.lineCap = "round"; ctx.lineWidth = m.r * 1.6;
+        ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(tx, ty); ctx.stroke();
+        glow(hx, hy, m.r * 5, "255,210,170", 0.45);
+        ctx.fillStyle = "#fffaf0"; ctx.beginPath(); ctx.arc(hx, hy, m.r, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    // front hills: the rim light marks the ground you must not touch
+    const fg = ctx.createLinearGradient(0, 360, 0, H);
+    fg.addColorStop(0, "#0c0c22"); fg.addColorStop(1, "#04040e");
+    ridge(frontY, 1, fg, "rgba(228,140,110,.75)");
+    for (let i = Math.floor((cam - 120) / 2300); i <= Math.floor((cam + W + 120) / 2300); i++) {
+      const wx = i * 2300 + 900 + hash(i) * 900, x = wx - cam;
+      if (x < -80 || x > W + 80) continue;
+      const y = frontY(wx) + 2, fl = reduced ? 1 : 0.85 + 0.15 * Math.sin(t * 17 + i) * Math.sin(t * 9);
+      glow(x, y - 6, 70 * fl, AMBER, 0.22);
+      ctx.fillStyle = "#3a2618"; ctx.fillRect(x - 9, y - 3, 18, 3);
+      ctx.fillStyle = `rgba(255,150,70,${(0.9 * fl).toFixed(3)})`;
+      ctx.beginPath(); ctx.moveTo(x - 6, y - 3); ctx.quadraticCurveTo(x, y - 22 * fl, x + 6, y - 3); ctx.fill();
+      ctx.fillStyle = "rgba(255,226,150,.95)";
+      ctx.beginPath(); ctx.moveTo(x - 3, y - 3); ctx.quadraticCurveTo(x, y - 12 * fl, x + 3, y - 3); ctx.fill();
+      if (hash(i + 4) > 0.4) {
+        const tx = x + 30;
+        ctx.fillStyle = "#121029"; ctx.beginPath(); ctx.moveTo(tx - 16, y); ctx.lineTo(tx, y - 22); ctx.lineTo(tx + 16, y); ctx.fill();
+        ctx.fillStyle = `rgba(${AMBER},.75)`; ctx.beginPath(); ctx.moveTo(tx - 4, y); ctx.lineTo(tx, y - 9); ctx.lineTo(tx + 4, y); ctx.fill();
+      }
+    }
+
+    // the glider's line
+    if (trail.length > 1) {
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      for (let i = 1; i < trail.length; i++) {
+        const k = i / trail.length;
+        ctx.strokeStyle = `rgba(255,232,190,${(k * k * 0.9).toFixed(3)})`; ctx.lineWidth = 0.8 + k * 2.4;
+        ctx.beginPath(); ctx.moveTo(trail[i - 1].x - cam, trail[i - 1].y); ctx.lineTo(trail[i].x - cam, trail[i].y); ctx.stroke();
+      }
+    }
+
+    // the glider
+    if (state !== "crash" && state !== "over") {
+      glow(PX, py, 30, "255,226,170", 0.35);
+      ctx.save(); ctx.translate(PX, py); ctx.rotate(ang);
+      ctx.beginPath(); ctx.moveTo(15, 0); ctx.lineTo(-11, -9); ctx.lineTo(-6, 0); ctx.lineTo(-11, 9); ctx.closePath();
+      ctx.fillStyle = "#fff4e0"; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(15, 0); ctx.lineTo(-6, 0); ctx.lineTo(-11, 9); ctx.closePath();
+      ctx.fillStyle = "#d9c9a8"; ctx.fill();
+      ctx.strokeStyle = `rgba(${AMBER},.9)`; ctx.lineWidth = 1; ctx.beginPath();
+      ctx.moveTo(15, 0); ctx.lineTo(-11, -9); ctx.lineTo(-6, 0); ctx.lineTo(-11, 9); ctx.closePath(); ctx.stroke();
+      ctx.restore();
+    }
+
+    for (const p of parts) {
+      const a = 1 - p.life / p.max;
+      ctx.fillStyle = `rgba(${p.c},${a.toFixed(3)})`;
+      ctx.fillRect(p.x - cam - p.s / 2, p.y - p.s / 2, p.s, p.s);
+    }
+
+    for (const tx of texts) {
+      const life = tx.long ? 2.2 : 0.9, q = tx.t / life;
+      const a = q < 0.12 ? q / 0.12 : 1 - Math.max(0, (q - 0.5) / 0.5);
+      text(tx.s, tx.x - cam, tx.y - q * (tx.long ? 10 : 18), tx.size, `rgba(${tx.c},${a.toFixed(3)})`, "center", 3);
+    }
+
+    ctx.drawImage(vig, 0, 0, W, H);
+
+    // readout
+    if (state === "play" || state === "crash") {
+      const c = consts.find(k => k.x0 + k.w > cam + PX - 30 && k.x0 < cam + W);
+      if (c) {
+        text(c.name.toUpperCase(), 26, H - 42, 12, c.done ? `rgb(${AMBER})` : `rgba(${CREAM},.85)`, "left", 3);
+        text(`${c.got} / ${c.pts.length}${c.done ? "  CHARTED" : ""}`, 26, H - 22, 11, `rgba(${CREAM},.5)`, "left", 2);
+      }
+      text(`${((cam - camStart) / 1000).toFixed(1)} KM`, W - 26, H - 22, 11, `rgba(${CREAM},.5)`, "right", 3);
+      if (playT < 3.2) {
+        const a = Math.min(1, playT * 2) * Math.min(1, (3.2 - playT) * 2);
+        text(touch ? "HOLD TO RISE · LET GO TO FALL" : "HOLD SPACE TO RISE · LET GO TO FALL",
+          W / 2, H - 28, 12, `rgba(${CREAM},${(0.8 * a).toFixed(3)})`, "center", 3);
+      }
+    }
+  }
+
+  // ------------------------------------------------------------------ loop
+  let last = performance.now(), acc = 0;
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    acc += dt * timeScale;
+    while (acc >= STEP) { update(STEP); acc -= STEP; }
+    if (state === "crash" && now - crashAt > (reduced ? 600 : 1300)) gameOver();
+    draw(now / 1000);
+    requestAnimationFrame(frame);
+  }
+
+  // ------------------------------------------------------------------ input
+  const UP = new Set(["Space", "ArrowUp", "KeyW", "Enter"]);
+  function press() {
+    if (state === "play") { hold = true; return; }
+    if (state === "crash") return;
+    if (state === "over" && performance.now() - overAt < 600) return;
+    start(); hold = true;
+  }
+  addEventListener("keydown", e => {
+    if (UP.has(e.code)) { e.preventDefault(); if (!e.repeat) press(); }
+    else if (e.code === "KeyP" || e.code === "Escape") { if (state === "paused") start(); else pause(); }
+    else if (e.code === "KeyM") { audioInit(); setMuted(!muted); }
+  });
+  addEventListener("keyup", e => { if (UP.has(e.code)) hold = false; });
+  stage.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    if (stage.setPointerCapture) stage.setPointerCapture(e.pointerId);
+    press();
+  });
+  const release = () => { hold = false; };
+  stage.addEventListener("pointerup", release);
+  stage.addEventListener("pointercancel", release);
+  addEventListener("blur", () => { hold = false; pause(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
+
+  function resize() {
+    const r = canvas.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.round(r.width * dpr)); canvas.height = Math.max(1, Math.round(r.height * dpr));
+  }
+  addEventListener("resize", resize);
+  paintStatic(); resize();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
