@@ -7,15 +7,15 @@ I make games, draw, write software and shape sound. Most of my projects end up n
 <img src="assets/work-head.svg" width="100%" alt="02 Selected work">
 
 <p>
-<a href="https://github.com/altovesper/ExTract"><img src="assets/work-extract.svg" width="49%" alt="ExTract: expense and reimbursement platform with AI receipt OCR and role-based approvals. .NET, Python, Next.js, Flutter. In development."></a>
-<a href="https://akurat-76834.web.app"><img src="assets/work-akurat.svg" width="49%" alt="AKURAT: adaptive chemistry assessment built on Multistage Adaptive Testing. Next.js, TypeScript, Firebase, Vitest. Live."></a>
+<a href="https://extract.web.id/"><img src="assets/work-extract.svg" width="49%" alt="ExTract: expense and reimbursement platform with AI receipt OCR and role-based approvals. .NET, Python, Next.js, Flutter. Live."></a>
+<a href="https://e-akurat.com/"><img src="assets/work-akurat.svg" width="49%" alt="AKURAT: adaptive chemistry assessment built on Multistage Adaptive Testing. Next.js, TypeScript, Firebase, Vitest. Live."></a>
 <a href="https://github.com/altovesper/Shadowstring"><img src="assets/work-shadowstring.svg" width="49%" alt="Shadowstring: a shadow-puppet metroidvania that runs in the browser. C++, raylib, WebAssembly. In design."></a>
 <a href="https://github.com/altovesper/Nawala"><img src="assets/work-nawala.svg" width="49%" alt="Nawala: transliteration engine between Latin and the Javanese, Sundanese and Balinese scripts. Rust, WebAssembly. In development."></a>
 <a href="https://github.com/altovesper/Jajanin"><img src="assets/work-jajanin.svg" width="49%" alt="Jajanin: school canteen ordering by break slot, on the web and on the phone. Next.js, Expo, Postgres. In development."></a>
 <a href="https://scripta.web.id"><img src="assets/work-scripta.svg" width="49%" alt="Scripta: studio site with an anime, poster-like look and fluid motion. TypeScript, Vite, GSAP. Live."></a>
 </p>
 
-<img src="assets/workbench.svg" width="100%" alt="On the workbench. Shipped: AKURAT, Scripta site. Building: ExTract, Jajanin, Inventa, Nawala, Tangkal, Studia, Skemify. Designed: Shadowstring, ROULETTE // 5, SantriLink, Mercu, Tessera. Starting: Blitar district digitalisation.">
+<img src="assets/workbench.svg" width="100%" alt="On the workbench. Shipped: ExTract, AKURAT, Scripta site. Building: Jajanin, Inventa, Nawala, Tangkal, Studia, Skemify. Designed: Shadowstring, ROULETTE // 5, SantriLink, Mercu, Tessera. Starting: Blitar district digitalisation.">
 
 <img src="assets/tools.svg" width="100%" alt="Tools. Game and 3D: Unreal Engine, Unity, Godot, Roblox Studio, Pixel Game Maker, SketchUp. Visual: Clip Studio Paint, Adobe Illustrator, Blender. Code: TypeScript, C#, Dart, Python, Rust, C++, Java, PHP; Next.js, ASP.NET Core, Flutter, Expo, Laravel; PostgreSQL, Supabase, Firebase, Docker, Arch Linux, Cloudflare. Sound: Adobe Audition, Cakewalk by BandLab, GoldWave.">
 
