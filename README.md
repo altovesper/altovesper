@@ -16,3 +16,5 @@ I make games, draw, write software and shape sound. Most of my projects end up n
 </p>
 
 <img src="assets/workbench.svg" width="100%" alt="On the workbench. Shipped: AKURAT, Scripta site. Building: ExTract, Jajanin, Inventa, Nawala, Tangkal, Studia, Skemify. Designed: Shadowstring, ROULETTE // 5, SantriLink, Mercu, Tessera. Starting: Blitar district digitalisation.">
+
+<img src="assets/tools.svg" width="100%" alt="Tools. Game and 3D: Unreal Engine, Unity, Godot, Roblox Studio, Pixel Game Maker, SketchUp. Visual: Clip Studio Paint, Adobe Illustrator, Blender. Code: TypeScript, C#, Dart, Python, Rust, C++, Java, PHP; Next.js, ASP.NET Core, Flutter, Expo, Laravel; PostgreSQL, Supabase, Firebase, Docker, Arch Linux, Cloudflare. Sound: Adobe Audition, Cakewalk by BandLab, GoldWave.">
