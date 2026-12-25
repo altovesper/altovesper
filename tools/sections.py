@@ -95,7 +95,6 @@ WORK = [
          stack="TypeScript · Vite · GSAP · Figma", status=("REDESIGNING", AMBER), motif="brush"),
 ]
 
-TESSERA_BLUE = "#5b7fe8"   # Tessera's #2449C4, lifted to read on the ink panel
 LIME = "#c9ec6a"
 
 
@@ -211,25 +210,24 @@ def work_head():
                               body, PANEL_CSS, DEFS))
 
 
+# square with the seven-tile T cut out, from Tessera/docs/brand/tessera-mark-reverse.svg
+TESSERA_TILES = [(8.0, 8.0), (23.5, 8.0), (8.0, 23.5), (8.0, 75.0), (23.5, 75.0), (8.0, 59.5), (75.0, 8.0), (59.5, 8.0), (75.0, 23.5), (75.0, 75.0), (59.5, 75.0), (75.0, 59.5)]
+TESSERA_SQUARE = "M27.80 25.00h40.40a2.8 2.8 0 0 1 2.8 2.8v40.40a2.8 2.8 0 0 1 -2.8 2.8h-40.40a2.8 2.8 0 0 1 -2.8 -2.8v-40.40a2.8 2.8 0 0 1 2.8 -2.8zM35.60 32.50h6.80a0.6 0.6 0 0 1 0.6 0.6v6.80a0.6 0.6 0 0 1 -0.6 0.6h-6.80a0.6 0.6 0 0 1 -0.6 -0.6v-6.80a0.6 0.6 0 0 1 0.6 -0.6zM44.60 32.50h6.80a0.6 0.6 0 0 1 0.6 0.6v6.80a0.6 0.6 0 0 1 -0.6 0.6h-6.80a0.6 0.6 0 0 1 -0.6 -0.6v-6.80a0.6 0.6 0 0 1 0.6 -0.6zM53.60 32.50h6.80a0.6 0.6 0 0 1 0.6 0.6v6.80a0.6 0.6 0 0 1 -0.6 0.6h-6.80a0.6 0.6 0 0 1 -0.6 -0.6v-6.80a0.6 0.6 0 0 1 0.6 -0.6zM44.60 41.50h6.80a0.6 0.6 0 0 1 0.6 0.6v3.55a0.6 0.6 0 0 1 -0.6 0.6h-6.80a0.6 0.6 0 0 1 -0.6 -0.6v-3.55a0.6 0.6 0 0 1 0.6 -0.6zM44.60 47.25h6.80a0.6 0.6 0 0 1 0.6 0.6v3.55a0.6 0.6 0 0 1 -0.6 0.6h-6.80a0.6 0.6 0 0 1 -0.6 -0.6v-3.55a0.6 0.6 0 0 1 0.6 -0.6zM44.60 53.00h6.80a0.6 0.6 0 0 1 0.6 0.6v3.55a0.6 0.6 0 0 1 -0.6 0.6h-6.80a0.6 0.6 0 0 1 -0.6 -0.6v-3.55a0.6 0.6 0 0 1 0.6 -0.6zM44.60 58.75h6.80a0.6 0.6 0 0 1 0.6 0.6v3.55a0.6 0.6 0 0 1 -0.6 0.6h-6.80a0.6 0.6 0 0 1 -0.6 -0.6v-3.55a0.6 0.6 0 0 1 0.6 -0.6z"
+
+
 def tessera_mark(ox, oy, s):
-    """Tessera's mark rebuilt from tiles: a frame of twelve tiles around a T laid from seven.
-    The tiles settle one by one, hold, then lift away and the loop starts again."""
-    tile, cyc = 13, 9.0
-    frame = [(8, 8), (23.5, 8), (8, 23.5), (75, 8), (59.5, 8), (75, 23.5),
-             (8, 75), (23.5, 75), (8, 59.5), (75, 75), (59.5, 75), (75, 59.5)]
-    tee = [(36.2, 29), (44.8, 29), (53.4, 29), (44.8, 37.6), (44.8, 46.2), (44.8, 54.8), (44.8, 63.4)]
+    """Tessera's official reverse mark. The twelve frame tiles settle once on load, then the
+    square with its T lands; after that the mark stays still."""
     out = f'<g transform="translate({ox} {oy}) scale({s})">'
-    for k, (x, y) in enumerate(frame):
-        out += (f'<rect class="tl" style="animation-delay:{k*.12:.2f}s" x="{x}" y="{y}" width="{tile}" height="{tile}" rx="1.6" '
-                f'fill="{CREAM}" fill-opacity=".16" stroke="{CREAM}" stroke-opacity=".35" stroke-width=".4"/>')
-    out += (f'<rect class="tl" style="animation-delay:1.5s" x="25" y="25" width="46" height="46" rx="2.8" fill="{TESSERA_BLUE}" fill-opacity=".9"/>')
-    for k, (x, y) in enumerate(tee):
-        out += (f'<rect class="tl" style="animation-delay:{1.9+k*.16:.2f}s" x="{x}" y="{y}" width="6.4" height="6.4" rx=".6" fill="{LIME}"/>')
-    out += "</g>"
-    css = (f".tl{{opacity:0;transform-box:fill-box;transform-origin:center;animation:tl {cyc}s cubic-bezier(.2,.8,.2,1) infinite}}"
-           "@keyframes tl{0%{opacity:0;transform:translateY(-14px) rotate(-8deg) scale(.7)}"
-           "6%,82%{opacity:1;transform:none}92%,100%{opacity:0;transform:translateY(10px) scale(.9)}}"
-           f".rc{{opacity:0;animation:rc {cyc}s steps(1) infinite}}@keyframes rc{{0%,40%{{opacity:0}}41%,84%{{opacity:1}}85%,100%{{opacity:0}}}}")
+    for k, (x, y) in enumerate(TESSERA_TILES):
+        out += (f'<rect class="tl" style="animation-delay:{.2+k*.07:.2f}s" x="{x}" y="{y}" width="13" height="13" rx="1.6" '
+                f'fill="#E9EDF5"/>')
+    out += f'<path class="sq" fill="#7D97FF" fill-rule="evenodd" d="{TESSERA_SQUARE}"/></g>'
+    css = (".tl{transform-box:fill-box;transform-origin:center;animation:tl .7s cubic-bezier(.2,.8,.2,1) both}"
+           "@keyframes tl{from{opacity:0;transform:translateY(-12px) rotate(-10deg) scale(.6)}to{opacity:1;transform:none}}"
+           ".sq{transform-box:fill-box;transform-origin:center;animation:sq .8s 1.2s cubic-bezier(.2,.9,.3,1.2) both}"
+           "@keyframes sq{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}"
+           ".rc{animation:rc .5s 2s ease-out both}@keyframes rc{from{opacity:0}to{opacity:1}}")
     return out, css
 
 
@@ -265,13 +263,18 @@ def featured():
 # ------------------------------------------------------------------ workbench
 # (name, colour, note): the note is optional and sits under the name in small mono
 STAGES = [
-    ("SHIPPED", CODE, [("Tessera", CODE, ""), ("Mercu", CODE, ""), ("SantriLink", CODE, ""), ("Nawala", CODE, ""),
-                       ("Jajanin", CODE, ""), ("Inventa", CODE, ""), ("ExTract", CODE, "")]),
-    ("GROWING", AMBER, [("Shadowstring", GAME, "8 of 24 rooms, 1 of 4 bosses")]),
-    ("REDESIGN", SOFT, [("Scripta site", DESIGN, "studio home"), ("Studia", CODE, ""), ("Skemify", CODE, ""),
-                        ("AKURAT", CODE, "")]),
+    ("SHIPPED", CODE, [("Tessera", CODE, "receipts for every check-in"), ("Mercu", CODE, "calibrated sea windows"),
+                       ("SantriLink", CODE, "fair night duty, QR passes"), ("Nawala", CODE, "three scripts, one engine"),
+                       ("Jajanin", CODE, "orders by break slot"), ("Inventa", CODE, "daily stock worklist"),
+                       ("ExTract", CODE, "receipt OCR, with a team")]),
+    ("GROWING", AMBER, [("Shadowstring", GAME, "8 of 24 rooms, 1 of 4 bosses"), ("Shadowstring", GAME, "double jump and grapple"),
+                        ("Tessera", CODE, "on-device face scoring"), ("Tessera", CODE, "clock-out, leave, kiosk"),
+                        ("Mercu", CODE, "official warning feed")]),
+    ("REDESIGN", SOFT, [("Scripta site", DESIGN, "studio home"), ("Studia", CODE, "course summaries and drills"),
+                        ("Skemify", CODE, "certificate form filler"), ("AKURAT", CODE, "exam experience pass")]),
     ("NEXT", MUTED, [("Lintang", CODE, "Indonesian star names"), ("Laras", SOUND, "gamelan, pelog and slendro"),
-                     ("Canting", DESIGN, "batik pattern engine")]),
+                     ("Canting", DESIGN, "batik pattern engine"), ("Pasar Malam", GAME, "night-market sim"),
+                     ("Shadowstring OST", SOUND, "score for the next areas")]),
 ]
 
 
