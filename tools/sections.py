@@ -67,26 +67,36 @@ def figures():
 
 
 # ------------------------------------------------------------------ selected work
+# ranked: favourite first. Tessera gets the wide card (featured()), the rest share the grid.
 WORK = [
-    dict(slug="extract", n="01", title="ExTract", tag=[("CODE", CODE), ("BACKEND · WEB · MOBILE", SOFT)],
+    dict(slug="mercu", n="02", title="Mercu", tag=[("CODE", CODE), ("ML · WEB · PWA", SOFT)],
+         desc="Calibrated safe-to-sail windows for small fishing boats, per harbour and per hour.",
+         stack="Python · LightGBM · Polars · FastAPI", status=("LIVE", CODE), motif="lighthouse"),
+    dict(slug="shadowstring", n="03", title="Shadowstring", tag=[("GAME", GAME), ("BROWSER · DESKTOP", SOFT)],
+         desc="A shadow-puppet metroidvania you can play in the browser. First forest and first boss are in.",
+         stack="C++ · raylib · WebAssembly", status=("PLAYABLE SLICE", AMBER), motif="lamp"),
+    dict(slug="santrilink", n="04", title="SantriLink", tag=[("CODE", CODE), ("DESIGN", DESIGN), ("WEB · PWA", SOFT)],
+         desc="Night-duty rosters that explain themselves and signed QR leave passes for boarding schools.",
+         stack="Go · templ · htmx · Postgres RLS", status=("LIVE", CODE), motif="star"),
+    dict(slug="nawala", n="05", title="Nawala", tag=[("CODE", CODE), ("WEB · CLI · API", SOFT)],
+         desc="Javanese, Sundanese and Balinese script engine that flags doubt instead of guessing.",
+         stack="Rust · WebAssembly · Tesseract · axum", status=("LIVE", CODE), motif="script"),
+    dict(slug="extract", n="06", title="ExTract", tag=[("CODE", CODE), ("TEAM · WEB · MOBILE", SOFT)],
          desc="Expense and reimbursement platform with AI receipt OCR and role-based approvals.",
          stack=".NET · Python · Next.js · Flutter", status=("LIVE", CODE), motif="receipt"),
-    dict(slug="akurat", n="02", title="AKURAT", tag=[("CODE", CODE), ("WEB · EDUCATION", SOFT)],
+    dict(slug="akurat", n="07", title="AKURAT", tag=[("CODE", CODE), ("WEB · EDUCATION", SOFT)],
          desc="Adaptive chemistry assessment built on Multistage Adaptive Testing.",
-         stack="Next.js · TypeScript · Firebase · Vitest", status=("LIVE", CODE), motif="tree"),
-    dict(slug="shadowstring", n="03", title="Shadowstring", tag=[("GAME", GAME), ("SCRIPTA LABS", SOFT)],
-         desc="A shadow-puppet metroidvania that runs in the browser.",
-         stack="C++ · raylib · WebAssembly", status=("IN DESIGN", MUTED), motif="lamp"),
-    dict(slug="nawala", n="04", title="Nawala", tag=[("CODE", CODE), ("SCRIPTA LABS", SOFT)],
-         desc="Transliteration engine between Latin and the Javanese, Sundanese and Balinese scripts.",
-         stack="Rust · WebAssembly · CLI · API", status=("IN DEVELOPMENT", AMBER), motif="script"),
-    dict(slug="jajanin", n="05", title="Jajanin", tag=[("CODE", CODE), ("DESIGN", DESIGN), ("SCRIPTA LABS", SOFT)],
-         desc="School canteen ordering by break slot, on the web and on the phone.",
-         stack="Next.js · Expo · Postgres · Drizzle", status=("IN DEVELOPMENT", AMBER), motif="phone"),
-    dict(slug="scripta", n="06", title="Scripta", tag=[("DESIGN", DESIGN), ("CODE", CODE), ("MOTION", SOFT)],
+         stack="Next.js · TypeScript · PostgreSQL · Vitest", status=("LIVE", CODE), motif="tree"),
+    dict(slug="jajanin", n="08", title="Jajanin", tag=[("CODE", CODE), ("DESIGN", DESIGN), ("WEB · MOBILE", SOFT)],
+         desc="School canteen ordering by break slot, paid in school coins kept on a ledger.",
+         stack="Next.js · Expo · Postgres · Drizzle", status=("LIVE", CODE), motif="phone"),
+    dict(slug="scripta", n="09", title="Scripta", tag=[("DESIGN", DESIGN), ("CODE", CODE), ("MOTION", SOFT)],
          desc="Studio site with an anime, poster-like look and fluid motion.",
-         stack="TypeScript · Vite · GSAP · Figma", status=("LIVE", CODE), motif="brush"),
+         stack="TypeScript · Vite · GSAP · Figma", status=("REDESIGNING", AMBER), motif="brush"),
 ]
+
+TESSERA_BLUE = "#5b7fe8"   # Tessera's #2449C4, lifted to read on the ink panel
+LIME = "#c9ec6a"
 
 
 def motif(kind, x, y):
@@ -131,10 +141,33 @@ def motif(kind, x, y):
         s += (f'<path class="stroke1" pathLength="1" d="M-40 22 C-26 -30 -6 40 8 -10 S34 -32 40 -6" stroke="{DESIGN}" stroke-width="3.2"/>'
               f'<path class="stroke2" pathLength="1" d="M-36 34 C-10 26 14 38 38 26" stroke="{CREAM}" stroke-width="1.6"/>'
               f'<circle cx="-40" cy="22" r="3" fill="{DESIGN}" stroke="none"/><circle cx="40" cy="-6" r="3" fill="{CREAM}" stroke="none"/>')
+    elif kind == "lighthouse":
+        s += (f'<path class="beam" d="M0 -26 L58 -44 L58 -8Z" fill="{AMBER}" fill-opacity=".22" stroke="none"/>'
+              f'<path d="M-9 24 L-6 -22 H6 L9 24Z"/><path d="M-7.5 2 H7.5 M-8.5 14 H8.5" stroke-opacity=".45"/>'
+              f'<rect x="-7" y="-32" width="14" height="10" rx="1"/><path d="M-9 -32 L0 -40 L9 -32"/>'
+              f'<circle cx="0" cy="-27" r="2.6" fill="{AMBER}" stroke="none"/>'
+              f'<clipPath id="wclip"><rect x="-60" y="20" width="114" height="28"/></clipPath>'
+              f'<g clip-path="url(#wclip)"><g class="wave">'
+              f'<path d="M-60 30 q10 -6 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" stroke="{CODE}" stroke-opacity=".7"/>'
+              f'<path d="M-70 40 q10 -5 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" stroke-opacity=".3"/></g></g>')
+    elif kind == "star":
+        pts = []
+        for k in range(16):
+            r = 30 if k % 2 == 0 else 19
+            a = math.pi * k / 8 - math.pi / 2
+            pts.append(f"{r*math.cos(a):.1f} {r*math.sin(a):.1f}")
+        s += (f'<path d="M-36 40 V-6 A36 36 0 0 1 36 -6 V40" stroke-opacity=".35"/>'
+              f'<g class="spin"><path d="M{" L".join(pts)}Z" stroke="{DESIGN}" stroke-width="1.6"/>'
+              f'<rect x="-13" y="-13" width="26" height="26" stroke-opacity=".5"/>'
+              f'<rect x="-13" y="-13" width="26" height="26" stroke-opacity=".5" transform="rotate(45)"/></g>'
+              f'<circle cx="0" cy="0" r="3" fill="{DESIGN}" stroke="none"/>')
     return s + "</g>"
 
 
 MOTIF_CSS = (
+    ".beam{transform-origin:0 -27px;animation:beam 4s ease-in-out infinite alternate}@keyframes beam{from{transform:scaleX(1) rotate(-6deg)}to{transform:scaleX(-1) rotate(-6deg)}}"
+    ".wave{animation:wave 3s linear infinite}@keyframes wave{from{transform:translateX(0)}to{transform:translateX(-40px)}}"
+    ".spin{animation:spin 40s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}"
     ".scan{animation:scan 3.2s ease-in-out infinite}@keyframes scan{0%{transform:translateY(0);opacity:0}10%{opacity:1}80%{opacity:1}100%{transform:translateY(74px);opacity:0}}"
     ".route{stroke-dasharray:1;animation:route 3.6s linear infinite}@keyframes route{0%{stroke-dashoffset:1}60%,100%{stroke-dashoffset:0}}"
     ".fl{animation:flk .6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}@keyframes flk{from{transform:scale(.85,.9)}to{transform:scale(1.08,1.15)}}"
@@ -173,24 +206,79 @@ def work_cards():
 
 def work_head():
     h = 96
-    body = panel(W, h, 6, 41, [(20, 0, 880, 96)]) + header("02", "Selected work", "SIX OF MANY, IN SIX LANGUAGES")
-    save("work-head.svg", svg(W, h, "Selected work", "Six selected projects.", body, PANEL_CSS, DEFS))
+    body = panel(W, h, 6, 41, [(20, 0, 880, 96)]) + header("02", "Selected work", "RANKED, FAVOURITE FIRST")
+    save("work-head.svg", svg(W, h, "Selected work", "Nine selected projects, ranked from my favourite down.",
+                              body, PANEL_CSS, DEFS))
+
+
+def tessera_mark(ox, oy, s):
+    """Tessera's mark rebuilt from tiles: a frame of twelve tiles around a T laid from seven.
+    The tiles settle one by one, hold, then lift away and the loop starts again."""
+    tile, cyc = 13, 9.0
+    frame = [(8, 8), (23.5, 8), (8, 23.5), (75, 8), (59.5, 8), (75, 23.5),
+             (8, 75), (23.5, 75), (8, 59.5), (75, 75), (59.5, 75), (75, 59.5)]
+    tee = [(36.2, 29), (44.8, 29), (53.4, 29), (44.8, 37.6), (44.8, 46.2), (44.8, 54.8), (44.8, 63.4)]
+    out = f'<g transform="translate({ox} {oy}) scale({s})">'
+    for k, (x, y) in enumerate(frame):
+        out += (f'<rect class="tl" style="animation-delay:{k*.12:.2f}s" x="{x}" y="{y}" width="{tile}" height="{tile}" rx="1.6" '
+                f'fill="{CREAM}" fill-opacity=".16" stroke="{CREAM}" stroke-opacity=".35" stroke-width=".4"/>')
+    out += (f'<rect class="tl" style="animation-delay:1.5s" x="25" y="25" width="46" height="46" rx="2.8" fill="{TESSERA_BLUE}" fill-opacity=".9"/>')
+    for k, (x, y) in enumerate(tee):
+        out += (f'<rect class="tl" style="animation-delay:{1.9+k*.16:.2f}s" x="{x}" y="{y}" width="6.4" height="6.4" rx=".6" fill="{LIME}"/>')
+    out += "</g>"
+    css = (f".tl{{opacity:0;transform-box:fill-box;transform-origin:center;animation:tl {cyc}s cubic-bezier(.2,.8,.2,1) infinite}}"
+           "@keyframes tl{0%{opacity:0;transform:translateY(-14px) rotate(-8deg) scale(.7)}"
+           "6%,82%{opacity:1;transform:none}92%,100%{opacity:0;transform:translateY(10px) scale(.9)}}"
+           f".rc{{opacity:0;animation:rc {cyc}s steps(1) infinite}}@keyframes rc{{0%,40%{{opacity:0}}41%,84%{{opacity:1}}85%,100%{{opacity:0}}}}")
+    return out, css
+
+
+def featured():
+    """Tessera, my favourite, gets a full-width card at the top of the work section."""
+    w, h = W, 330
+    body = panel(w, h, 18, 77, [(20, 20, 520, 320), (560, 20, 880, 320)])
+    body += f'<text class="monom" x="32" y="44" font-size="12" letter-spacing="2" fill="{MUTED}">01</text>'
+    x = 62
+    for t, col in [("CODE", CODE), ("DESIGN", DESIGN), ("WEB · PHONE · HR CONSOLE", SOFT)]:
+        body += f'<text class="mono" x="{x:.0f}" y="44" font-size="11" letter-spacing="1.8" fill="{col}">{t}</text>'
+        x += text_width("AVMono", t, 11, 1.8) + 14
+    body += (f'<text class="monom" x="{w-32}" y="44" text-anchor="end" font-size="11" letter-spacing="2.4" fill="{AMBER}">MY FAVOURITE</text>'
+             f'<text class="disp" x="30" y="128" font-size="66" letter-spacing="-1" fill="{CREAM}">Tessera</text>'
+             f'<text class="it" x="32" y="166" font-size="23" fill="#d9d2e6">Face attendance that hands you a receipt.</text>')
+    desc = ("Every check-in passes seven checks you can explain. The result, the score and the reason land on one "
+            "receipt that the employee and HR read the same way, and each check-in flies from the phone into the HR mosaic as a tile.")
+    for j, line in enumerate(wrap("AVSans", desc.split(), 14.5, 470)):
+        body += f'<text class="sans" x="32" y="{204+j*21}" font-size="14.5" fill="{SOFT}">{esc(line)}</text>'
+    body += f'<line x1="32" y1="292" x2="{w-32}" y2="292" stroke="{CREAM}" stroke-opacity=".1"/>'
+    body += f'<text class="mono" x="32" y="314" font-size="10.5" letter-spacing=".3" fill="{MUTED}">Dart · Flutter · go_router · OpenStreetMap</text>'
+    body += f'<text class="monom" x="{w-32}" y="314" text-anchor="end" font-size="10.5" letter-spacing="1.6" fill="{CODE}">LIVE · WEB DEMO</text>'
+    mark, css = tessera_mark(598, 58, 2.1)
+    body += mark
+    body += (f'<text class="monom rc" x="699" y="280" text-anchor="middle" font-size="10.5" letter-spacing="2.2" fill="{LIME}">'
+             'ACCEPTED · 7 OF 7 CHECKS</text>')
+    save("work-tessera.svg", svg(w, h, "Tessera",
+                                 "Tessera: face attendance that hands you a receipt. Every check-in passes seven explainable checks, "
+                                 "and the result, score and reason land on one receipt. Built with Dart and Flutter. Status: live web demo.",
+                                 body, PANEL_CSS + css, DEFS))
 
 
 # ------------------------------------------------------------------ workbench
+# (name, colour, note): the note is optional and sits under the name in small mono
 STAGES = [
-    ("SHIPPED", CODE, [("ExTract", CODE), ("AKURAT", CODE), ("Scripta site", DESIGN)]),
-    ("BUILDING", AMBER, [("Jajanin", CODE), ("Inventa", CODE), ("Nawala", CODE), ("Tangkal", CODE),
-                         ("Studia", CODE), ("Skemify", CODE)]),
-    ("DESIGNED", SOFT, [("Shadowstring", GAME), ("ROULETTE // 5", GAME), ("SantriLink", CODE), ("Mercu", CODE),
-                        ("Tessera", CODE)]),
-    ("STARTING", MUTED, [("Blitar digitalisation", CODE)]),
+    ("SHIPPED", CODE, [("Tessera", CODE, ""), ("Mercu", CODE, ""), ("SantriLink", CODE, ""), ("Nawala", CODE, ""),
+                       ("Jajanin", CODE, ""), ("Inventa", CODE, ""), ("ExTract", CODE, "")]),
+    ("GROWING", AMBER, [("Shadowstring", GAME, "8 of 24 rooms, 1 of 4 bosses")]),
+    ("REDESIGN", SOFT, [("Scripta site", DESIGN, "studio home"), ("Studia", CODE, ""), ("Skemify", CODE, ""),
+                        ("AKURAT", CODE, "")]),
+    ("NEXT", MUTED, [("Lintang", CODE, "Indonesian star names"), ("Laras", SOUND, "gamelan, pelog and slendro"),
+                     ("Canting", DESIGN, "batik pattern engine")]),
 ]
 
 
 def workbench():
-    rows = max(len(s[2]) for s in STAGES)
-    h = 196 + rows * 30
+    step = lambda note: 44 if note else 30
+    rows = max(sum(step(n) for _, _, n in s[2]) for s in STAGES)
+    h = 176 + rows
     body = panel(W, h, 14, 9, [(20, 80, 880, h - 10)]) + header("03", "On the workbench", "DECEMBER 2026")
     colw = (W - 64) / 4
     for i, (name, col, items) in enumerate(STAGES):
@@ -198,19 +286,20 @@ def workbench():
         body += (f'<text class="monom" x="{x:.0f}" y="108" font-size="11.5" letter-spacing="2.4" fill="{col}">{name}</text>'
                  f'<text class="disp" x="{x+colw-24:.0f}" y="112" text-anchor="end" font-size="30" fill="{col}" opacity=".85">{len(items):02d}</text>'
                  f'<line x1="{x:.0f}" y1="124" x2="{x+colw-24:.0f}" y2="124" stroke="{col}" stroke-opacity=".5"/>')
-        if i < 3:
-            body += (f'<path d="M{x+colw-16:.0f} 104 l6 5 l-6 5" fill="none" stroke="{CREAM}" stroke-opacity=".3" stroke-width="1.3"/>')
-        for j, (it, ic) in enumerate(items):
-            y = 152 + j * 30
+        y = 152
+        for j, (it, ic, note) in enumerate(items):
             body += (f'<g class="in" style="animation-delay:{.15+i*.12+j*.06:.2f}s">'
                      f'<rect x="{x:.0f}" y="{y-9}" width="6" height="6" fill="{ic}"/>'
-                     f'<text class="sans" x="{x+16:.0f}" y="{y-2}" font-size="15" fill="{CREAM if i < 2 else SOFT}">{esc(it)}</text></g>')
+                     f'<text class="sans" x="{x+16:.0f}" y="{y-2}" font-size="15" fill="{CREAM if i < 2 else SOFT}">{esc(it)}</text>')
+            if note:
+                body += f'<text class="mono" x="{x+16:.0f}" y="{y+15}" font-size="10" letter-spacing=".3" fill="{MUTED}">{esc(note)}</text>'
+            body += "</g>"
+            y += step(note)
     body += (f'<text class="mono" x="32" y="{h-26}" font-size="10.5" letter-spacing=".6" fill="{MUTED}">'
-             'SCRIPTA LABS projects are self-initiated sample products with fictional data, built to studio standard.</text>')
-    save("workbench.svg", svg(W, h, "On the workbench",
-                              "Project pipeline in December 2026. Shipped: ExTract, AKURAT, Scripta site. Building: Jajanin, Inventa, Nawala, "
-                              "Tangkal, Studia, Skemify. Designed: Shadowstring, ROULETTE // 5, SantriLink, Mercu, Tessera. Starting: Blitar "
-                              "district digitalisation.", body, PANEL_CSS, DEFS))
+             'Businesses and people shown inside SCRIPTA Labs products are made up. The code, data pipelines and designs are real.</text>')
+    desc = ". ".join(f"{n.capitalize()}: " + ", ".join(it + (f" ({nt})" if nt else "") for it, _, nt in items)
+                     for n, _, items in STAGES)
+    save("workbench.svg", svg(W, h, "On the workbench", f"Project pipeline in December 2026. {desc}.", body, PANEL_CSS, DEFS))
 
 
 # ------------------------------------------------------------------ tools
@@ -427,6 +516,7 @@ def footer():
 if __name__ == "__main__":
     figures()
     work_head()
+    featured()
     work_cards()
     workbench()
     tools()
